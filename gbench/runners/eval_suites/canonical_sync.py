@@ -484,9 +484,10 @@ VERDICT_PRESERVING: Dict[str, Dict[str, str]] = {
                    'environment is empty either way; an evaluator that did '
                    'not start gives bubblewrap\'s message; no isolation, '
                    'prompt or score changes')},
-    'base': {"code_fp": 'b3bae6a2f4dc97f3',
-        "reason": ('non-TTY periodic logger.info progress logging only; '
-                   'no request, reply, or scoring changes')},
+    'base': {"code_fp": '95a65b1194063160',
+        "reason": ('opt-in --rescore-only fail-fast guard in _replay_or_send and env-forwarding '
+                   'allowlist for GBENCH_OMNIDOCBENCH_{WORKERS,TIMEOUT_S,MEMORY}; no request, '
+                   'reply, or scoring changes')},
     'search_tool': {"code_fp": '965649ec379f3ff2',
         "reason": 'policy enforcement only: reject non-Gemini model names in _search_cascade; no Gemini grounding request or verdict changes'},
     'beam_128k': {"code_fp": 'd81703aef5ab872a',
@@ -545,8 +546,16 @@ VERDICT_PRESERVING: Dict[str, Dict[str, str]] = {
                    '0.4.1 too: --clearenv only where bubblewrap has it, the '
                    'environment is the same either way; no isolation, prompt '
                    'or score changes')},
-    'omnidocbench': {"code_fp": '8e2fb942b528ef82',
-        "reason": 'container hygiene and crash prevention only: adds --init, --ulimit nofile=65536:65536, --shm-size 2g (container_resource_args), gbench-omnidocbench-* container naming, 13-worker cap matching upstream DEFAULT_MATCH_WORKERS, both stderr/stdout failure tails, and a /tmp/gbench_site/sitecustomize.py safe-join guard when process._popen is None; no prompt, evaluator code, or score changes'},
+    'ojbench': {"code_fp": 'f17f7a89b0299646',
+        "reason": ('upfront preflight check only: probe `import dmoj.cptbox.tracer` inside the '
+                   'ojbench judge image in check_ojbench_prerequisites; no prompt, judging, or '
+                   'score changes')},
+    'omnidocbench': {"code_fp": 'd51b95b12ac0b2a4',
+        "reason": ('container resource/timeout controls only: adds optional '
+                   'GBENCH_OMNIDOCBENCH_WORKERS (preserves 13-worker ceiling when unset), '
+                   'GBENCH_OMNIDOCBENCH_TIMEOUT_S (default 3600s, reaps container with docker rm -f '
+                   'on timeout), and GBENCH_OMNIDOCBENCH_MEMORY (--memory); no prompt, evaluator '
+                   'code, or score changes')},
     'ruler': {"code_fp": '697beb539d359992',
         "reason": 'upfront preflight validation only: verify required RULER synthetic JSON files and wonderwords/html2text Python packages in _verify_checkout before prepare.py and in --preflight; no prompt, haystack, or score changes'},
     'scicode': {"code_fp": '273f15c37bf7b32d',
@@ -1399,7 +1408,7 @@ CODE_FP: Dict[str, str] = {
     "arc_easy": "aaca307d6dc1363e",
     "audio_common": "55d1025ea90aaaf0",
     "babyvision": "1cac62bd81373b8b",
-    "base": "b3bae6a2f4dc97f3",
+    "base": "95a65b1194063160",
     "bbeh": "68d9834709edfe81",
     "bbh": "0a4a80a7d8477614",
     "bbq": "a752511cbf01b3d8",
@@ -1497,8 +1506,8 @@ CODE_FP: Dict[str, str] = {
     "nexusraven_api_eval": "e9643f33a5ba2624",
     "nq_open": "76e7a89736437d02",
     "officeqa_pro": "465ac93547c51cbc",
-    "ojbench": "e272b1ebc4ff34cd",
-    "omnidocbench": "8e2fb942b528ef82",
+    "ojbench": "f17f7a89b0299646",
+    "omnidocbench": "d51b95b12ac0b2a4",
     "option_letters": "2402263519218010",
     "or_bench": "561cc477d310e89a",
     "paloma": "075e6e9e65c09f9e",
