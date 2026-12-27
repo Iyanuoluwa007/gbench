@@ -1284,7 +1284,11 @@ def test_non_tty_progress_logging_interval_step_and_zero_guards(
 
     prog = base._NonTtyProgressLogger("step_eval", 40)
     assert prog.log_step == 2
-    t0 = prog.start_t
+    # Pin to an exact integer so (t0 + 60.0) - t0 cannot round down by 1 ULP
+    # across IEEE-754 exponent boundaries (e.g. live time.monotonic() in [196, 256)).
+    t0 = 100.0
+    prog.start_t = t0
+    prog.last_log_t = t0
     with caplog.at_level(logging.INFO, logger=base.logger.name):
         # Completed=1 before step/interval does not log.
         assert prog.maybe_log(1, now=t0 + 1.0) is False
