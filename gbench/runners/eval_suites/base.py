@@ -2191,7 +2191,9 @@ NON_RUN_SHAPING_ENV: Dict[str, str] = {
         "GBENCH_MOBILEGYM_WORKERS",
         "GBENCH_MULTIPL_E_IMAGE", "GBENCH_MULTI_SWE_BENCH_AGENT_IMAGE", "GBENCH_MULTI_SWE_REPO_DIR",
         "GBENCH_NESTFUL_FUNC_DIR", "GBENCH_OFFICEQA_DATASET_CSV", "GBENCH_OJBENCH_IMAGE", "GBENCH_OJBENCH_JUDGE_TIMEOUT_S",
-        "GBENCH_OJBENCH_TESTDATA", "GBENCH_OMNIDOCBENCH_IMAGE", "GBENCH_OSWORLD_MODEL_ENDPOINT",
+        "GBENCH_OJBENCH_TESTDATA", "GBENCH_OMNIDOCBENCH_IMAGE", "GBENCH_OMNIDOCBENCH_MEMORY",
+        "GBENCH_OMNIDOCBENCH_TIMEOUT_S", "GBENCH_OMNIDOCBENCH_WORKERS",
+        "GBENCH_OSWORLD_MODEL_ENDPOINT",
         "GBENCH_OSWORLD_VM_DIR", "GBENCH_PREREQS_DIR", "GBENCH_PROGRAMBENCH_IMAGE",
         "GBENCH_PUTNAM_FORMAL_LEAN_IMAGE",
         "GBENCH_PUTNAM_FORMAL_LEAN_PROJECT", "GBENCH_REQUEST_TIMEOUT_S", "GBENCH_RULER_DIR",
@@ -3961,6 +3963,11 @@ async def _replay_or_send(journal: Any, at: Tuple[int, int, int], request: Dict[
         if "chat_template_kwargs" in refused:
             _refuse_thinking_toggle(refused["chat_template_kwargs"])
         return Reply(**saved["reply"])
+    if getattr(journal, "rescore_only", False):
+        raise RuntimeError(
+            f"--rescore-only: reply for position {at} is missing from the journal "
+            f"(refusing to send an inference request to the endpoint)"
+        )
     journal.requested += 1
     reply = await _send_single_request(**request, **transport)
     if reply.text is not None and reply.parser_event != SERVER_PARSER_TEXT_LOST:
