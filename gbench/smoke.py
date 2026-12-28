@@ -501,6 +501,7 @@ def _endpoint_key() -> Optional[str]:
 
 
 def check_endpoint_host(base_url: str, timeout: float = 15.0) -> Check:
+    from .utils.endpoint import model_entries
     t0 = time.monotonic()
     url = base_url.rstrip("/") + "/models"
     req = urllib.request.Request(url)
@@ -509,8 +510,8 @@ def check_endpoint_host(base_url: str, timeout: float = 15.0) -> Check:
         req.add_header("Authorization", f"Bearer {key}")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:            # noqa: S310
-            data = json.loads(r.read().decode("utf-8", "replace"))
-        ids = [m.get("id") for m in (data.get("data") or []) if isinstance(m, dict)]
+            entries = model_entries(json.loads(r.read().decode("utf-8", "replace")))
+        ids = [m.get("id") for m in entries]
         ok, why = bool(ids), (f"serves {', '.join(map(str, ids[:3]))}" if ids else
                               "GET /v1/models listed no model")
     except Exception as e:                                                 # noqa: BLE001
