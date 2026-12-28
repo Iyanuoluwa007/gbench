@@ -3017,19 +3017,14 @@ def main(argv: Optional[list[str]] = None):
         and _mml > 0
         and not remote
     ):
-        from .smoke import LOGPROB_SUITES
+        from .smoke import COMPLETION_LOGPROB_SUITES
 
-        _logprob_all = LOGPROB_SUITES | {
-            "arc_challenge", "arc_easy", "boolq", "hellaswag", "piqa",
-            "winogrande", "wikitext", "paloma", "long_context_ppl",
-            "truthfulqa_mc",
-        }
         _cand = _expand_selected_suites(
             evals_selected or ["all"],
             getattr(args, "eval_plugins_dir", None),
         )
         _logprob_only_default = bool(_cand) and all(
-            s in _logprob_all for s in _cand
+            s in COMPLETION_LOGPROB_SUITES for s in _cand
         )
     if ((evals_selected or getattr(args, "evals_only", False)) and _mml and _mml > 0
             and not remote
