@@ -50,6 +50,19 @@ def test_custom_jsonl_loader():
     assert extra["eval_type"] == "contains"
 
 
+def test_custom_jsonl_loader_accepts_a_utf8_byte_order_mark(tmp_path):
+    """Windows PowerShell's `Set-Content -Encoding utf8` writes one."""
+    rows = '{"prompt": "Capital of C\u00f4te d\'Ivoire?", "answer": "Yamoussoukro"}\n'
+    plain, marked = tmp_path / "plain.jsonl", tmp_path / "marked.jsonl"
+    plain.write_text(rows * 2, encoding="utf-8")
+    marked.write_text(rows * 2, encoding="utf-8-sig")
+    assert marked.read_bytes().startswith(b"\xef\xbb\xbf")
+
+    samples = _load_custom_jsonl_samples(marked)
+    assert len(samples) == 2
+    assert samples == _load_custom_jsonl_samples(plain)
+
+
 def test_custom_jsonl_eval_matching():
     # Exact / Substring
     assert _eval_custom_jsonl("The capital of France is Paris.", "Paris") is True

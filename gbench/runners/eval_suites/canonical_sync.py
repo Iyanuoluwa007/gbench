@@ -420,8 +420,10 @@ VERDICT_PRESERVING: Dict[str, Dict[str, str]] = {
                    'prompts, labeler, and scoring are unchanged')},
     'copilot_bench_swe': {"code_fp": '952173a58d50825f',
         "reason": 'result schema metadata only: populate metric field on returned result dict; no prompt, task, or scoring changes'},
-    'custom_jsonl': {"code_fp": '545598f422563d2c',
-        "reason": 'result schema metadata only: populate metric and leaderboard_comparable=False with reason; no prompt or scoring changes'},
+    'custom_jsonl': {"code_fp": '870eb77cffd530d3',
+        "reason": ('reads a file that starts with a UTF-8 byte order mark, '
+                   'which stopped the run before; any other file loads as '
+                   'it did, and no prompt or scoring changes')},
     'cybergym': {"code_fp": '24dffecd1f15badd',
         "reason": 'result schema metadata only: populate metric and status_reason on completed_with_errors; no prompt, task, or scoring changes'},
     'gaia': {"code_fp": '0aaf177a759f7d84',
@@ -1425,7 +1427,7 @@ CODE_FP: Dict[str, str] = {
     "container_guard": "95e77a33a9ed95e6",
     "copilot_bench_swe": "952173a58d50825f",
     "cruxeval": "6fc65c57d8fc243b",
-    "custom_jsonl": "d8852d67e6eb3f68",
+    "custom_jsonl": "870eb77cffd530d3",
     "cybergym": "24dffecd1f15badd",
     "cyberseceval": "65a3cc18bf2c7032",
     "darkbench": "09b4b7a0caf7e8fd",
