@@ -610,6 +610,7 @@ class QueueManager:
                 except OSError:
                     pass
             self._cancelled_ids.discard(job_id)
+            self._settle_gcs_status(job_id)
             self._active_tasks.pop(job_id, None)
             self._notify_log_eof(job_id)
             self._wake_event.set()
@@ -767,9 +768,7 @@ class QueueManager:
                 exit_code=None,
                 error="cancelled while queued",
             )
-            self.db.update_gcs_status(
-                job_id, gcs_status="skipped", gcs_uri=None
-            )
+            self._settle_gcs_status(job_id)
             self.db.release_lease(job_id)
             self._notify_log_eof(job_id)
             updated = self.db.get_job(job_id)
