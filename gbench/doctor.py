@@ -56,6 +56,7 @@ def _unmet_specifier(requirement, version):
     """Return the version constraint `version` does not meet, or None."""
     try:
         from packaging.requirements import InvalidRequirement, Requirement
+        from packaging.version import InvalidVersion
     except ImportError:
         # Not a gbench dependency (datasets brings it): presence is all that can be checked.
         return None
@@ -65,8 +66,14 @@ def _unmet_specifier(requirement, version):
     except InvalidRequirement:
         return None
 
-    if specifier.contains(version, prereleases=True):
+    if not specifier:
         return None
+    try:
+        if specifier.contains(version, prereleases=True):
+            return None
+    except InvalidVersion:
+        # packaging < 26 raises for a version that is not PEP 440; later ones return False.
+        pass
     return str(specifier)
 
 

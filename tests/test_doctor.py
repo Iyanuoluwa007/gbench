@@ -189,6 +189,34 @@ def test_core_dependency_version_constraint_is_checked(
         assert f"[FAIL] pydantic {version} does not satisfy <3,>=2" in output
 
 
+@pytest.mark.parametrize("raises", [True, False])
+def test_a_version_that_is_not_pep_440_is_reported_without_a_traceback(
+    monkeypatch, capsys, raises
+):
+    """SpecifierSet.contains raises InvalidVersion before packaging 26.0 and
+    returns False from then on."""
+    from packaging.specifiers import SpecifierSet
+    from packaging.version import InvalidVersion
+
+    def contains(self, item, prereleases=None):
+        if raises:
+            raise InvalidVersion(item)
+        return False
+
+    monkeypatch.setattr(SpecifierSet, "contains", contains)
+    monkeypatch.setattr(
+        doctor, "_core_dependencies", lambda: ["pandas", "pydantic<3,>=2"]
+    )
+    monkeypatch.setattr(doctor, "_version", lambda name: "2.1-distro build")
+
+    assert doctor._check_core_dependencies() is False
+    output = capsys.readouterr().out
+    assert "[ OK ] pandas 2.1-distro build" in output
+    assert (
+        "[FAIL] pydantic 2.1-distro build does not satisfy <3,>=2" in output
+    )
+
+
 def test_core_dependencies_are_reported_without_packaging(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "packaging.requirements", None)
     monkeypatch.setattr(
