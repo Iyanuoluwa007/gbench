@@ -511,7 +511,7 @@ def check_endpoint_host(base_url: str, timeout: float = 15.0) -> Check:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:            # noqa: S310
             entries = model_entries(json.loads(r.read().decode("utf-8", "replace")))
-        ids = [m.get("id") for m in entries]
+        ids = [m.get("id") for m in entries if m.get("id")]
         ok, why = bool(ids), (f"serves {', '.join(map(str, ids[:3]))}" if ids else
                               "GET /v1/models listed no model")
     except Exception as e:                                                 # noqa: BLE001
@@ -538,7 +538,8 @@ _BRIDGE_PROBE = ("import json,sys,urllib.request\n"
                  "k=sys.argv[2] if len(sys.argv)>2 else ''\n"
                  "k and r.add_header('Authorization','Bearer '+k)\n"
                  "d=json.load(urllib.request.urlopen(r,timeout=20))\n"
-                 "print(len(d.get('data') or []))\n")
+                 "m=d.get('data') if isinstance(d,dict) else d\n"
+                 "print(len(m or []))\n")
 
 
 def bridge_url(base_url: str) -> str:

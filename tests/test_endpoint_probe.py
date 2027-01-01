@@ -25,6 +25,8 @@ error) is INCONCLUSIVE: the multimodal pillars run and record the failure as a h
 """
 
 import json
+import subprocess
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -32,6 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from gbench import cli, smoke
+from gbench.runners.eval_suites import mrcr
 from gbench.utils.endpoint import (
     EndpointError,
     list_served_models,
@@ -165,6 +168,21 @@ def test_model_listing_is_read_as_an_object_or_a_bare_array(listing):
         assert cli._served_model_ids(url) == ["org/other", "org/m"]
         check = smoke.check_endpoint_host(url)
         assert check.ok and "org/m" in check.reason
+        assert mrcr._get_server_max_model_len(url, "org/m") == 4096
+        # What check_endpoint_bridge runs inside the container.
+        probe = subprocess.run([sys.executable, "-c", smoke._BRIDGE_PROBE, f"{url}/models"],
+                               capture_output=True, text=True, timeout=60)
+        assert (probe.returncode, probe.stdout.strip()) == (0, "2"), probe.stderr
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.parametrize("listing", [[], [{}], {"data": [{"object": "model"}]}])
+def test_host_check_fails_when_no_listed_model_has_an_id(listing):
+    srv, port = _serve(_make_models_handler(listing))
+    try:
+        check = smoke.check_endpoint_host(f"http://127.0.0.1:{port}/v1")
+        assert not check.ok and "listed no model" in check.reason
     finally:
         srv.shutdown()
 
@@ -182,5 +200,6 @@ def test_unusable_model_listing_is_an_endpoint_error(listing):
         assert served.id == "org/m" and "listing failed" in served.source
         with pytest.raises(cli.ModelSelectionError, match="could not list the served models"):
             cli._served_model_ids(url)
+        assert mrcr._get_server_max_model_len(url, "org/m") is None
     finally:
         srv.shutdown()

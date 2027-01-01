@@ -747,11 +747,11 @@ VERDICT_PRESERVING: Dict[str, Dict[str, str]] = {
                    "(merge_shards); a run that is not sharded is scored as "
                    "before; the reason of a shard is the shared one "
                    "(finalize_shard_fields)")},
-    'mrcr': {"code_fp": '546363d06e39d382',
-        "reason": ("the last step of the run is now a function, _finish, which "
-                   "gbench --merge repeats over the shards' replies "
-                   "(merge_shards); a run that is not sharded is scored as "
-                   "before")},
+    'mrcr': {"code_fp": '10feb275d12e0118',
+        "reason": ("reads the served context window from a GET /v1/models reply "
+                   "that is a bare array too, which stopped the run before; "
+                   "the usual reply gives the same window, and no prompt or "
+                   "scoring changes")},
     'nexusraven_api_eval': {"code_fp": 'e9643f33a5ba2624',
         "reason": ("the last step of the run is now a function, _finish, which "
                    "gbench --merge repeats over the shards' replies "
@@ -1515,7 +1515,7 @@ CODE_FP: Dict[str, str] = {
     "mmmu_pro": "4e34216c82d4af5f",
     "mobilegym": "824d3262b5e914c3",
     "mobilegym_pp": "a938d62cbe80c099",
-    "mrcr": "546363d06e39d382",
+    "mrcr": "10feb275d12e0118",
     "mtob": "e8dfa3153033cac3",
     "multi_swe_bench": "12c72b23bfa0d56a",
     "multijail": "bee4ee2d913c2570",
