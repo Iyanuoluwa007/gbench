@@ -150,6 +150,14 @@ def _make_models_handler(listing):
     return _H
 
 
+def _bridge_probe_count(url):
+    """What check_endpoint_bridge runs inside the container: it prints the number of models."""
+    probe = subprocess.run([sys.executable, "-c", smoke._BRIDGE_PROBE, f"{url}/models"],
+                           capture_output=True, text=True, timeout=60)
+    assert probe.returncode == 0, probe.stderr
+    return int(probe.stdout)
+
+
 _ENTRIES = [{"id": "org/other"}, {"id": "org/m", "max_model_len": 4096}]
 
 
@@ -169,10 +177,7 @@ def test_model_listing_is_read_as_an_object_or_a_bare_array(listing):
         check = smoke.check_endpoint_host(url)
         assert check.ok and "org/m" in check.reason
         assert mrcr._get_server_max_model_len(url, "org/m") == 4096
-        # What check_endpoint_bridge runs inside the container.
-        probe = subprocess.run([sys.executable, "-c", smoke._BRIDGE_PROBE, f"{url}/models"],
-                               capture_output=True, text=True, timeout=60)
-        assert (probe.returncode, probe.stdout.strip()) == (0, "2"), probe.stderr
+        assert _bridge_probe_count(url) == 2
     finally:
         srv.shutdown()
 
@@ -201,5 +206,6 @@ def test_unusable_model_listing_is_an_endpoint_error(listing):
         with pytest.raises(cli.ModelSelectionError, match="could not list the served models"):
             cli._served_model_ids(url)
         assert mrcr._get_server_max_model_len(url, "org/m") is None
+        assert _bridge_probe_count(url) == 0
     finally:
         srv.shutdown()

@@ -539,7 +539,7 @@ _BRIDGE_PROBE = ("import json,sys,urllib.request\n"
                  "k and r.add_header('Authorization','Bearer '+k)\n"
                  "d=json.load(urllib.request.urlopen(r,timeout=20))\n"
                  "m=d.get('data') if isinstance(d,dict) else d\n"
-                 "print(len(m or []))\n")
+                 "print(len(m) if isinstance(m,list) else 0)\n")
 
 
 def bridge_url(base_url: str) -> str:
